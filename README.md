@@ -87,8 +87,10 @@ WikiBoxd-BD2/
 │   └── schema.md
 ├── notebooks/            # Data exploration and prototyping
 ├── scripts/              # Import, seed, and utility scripts
-│   └── import/
-│       └── import_movielens.py
+│   ├── import/
+│   │   └── import_movielens.py
+│   └── seed/
+│       └── seed_synthetic_data.py
 ├── docker-compose.yml
 ├── README.md
 └── requirements.txt
@@ -176,6 +178,40 @@ Raw dataset files are ignored by Git through:
 ```text
 data/raw/
 data/processed/
+```
+
+---
+
+## 🌱 Generating Synthetic WikiBoxd Data
+
+After importing the MovieLens dataset, generate synthetic WikiBoxd data with:
+
+```bash
+docker compose exec app python scripts/seed/seed_synthetic_data.py --drop
+```
+
+This command enriches the imported dataset with application-specific data.
+
+Generated data:
+
+* synthetic `review_text` values for imported reviews
+* `watchlist` entries
+* custom `lists`
+* `list_movies` relationships
+
+To validate the generated synthetic data, run:
+
+```bash
+docker compose exec app python scripts/seed/seed_synthetic_data.py --validate-only
+```
+
+Verified generated data counts:
+
+```text
+reviews with text: 100836
+watchlist: 6100
+lists: 1220
+list_movies: 6100
 ```
 
 ---
