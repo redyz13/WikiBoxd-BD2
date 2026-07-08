@@ -82,11 +82,13 @@ WikiBoxd-BD2/
 ├── app/                  # Flask application
 │   ├── app.py
 │   └── Dockerfile
-├── data/                 # Raw and synthetic datasets
+├── data/                 # Dataset folder; raw files are ignored by Git
 ├── docs/                 # Project documentation
 │   └── schema.md
 ├── notebooks/            # Data exploration and prototyping
 ├── scripts/              # Import, seed, and utility scripts
+│   └── import/
+│       └── import_movielens.py
 ├── docker-compose.yml
 ├── README.md
 └── requirements.txt
@@ -97,6 +99,8 @@ WikiBoxd-BD2/
 ## 🔄 Development Workflow
 
 The project follows a Git-based workflow using issues, branches, pull requests, and reviews, as required by the course.
+
+Each change is developed on a dedicated branch and delivered through a pull request linked to an issue.
 
 ---
 
@@ -133,6 +137,45 @@ To remove containers and volumes:
 
 ```bash
 docker compose down -v
+```
+
+---
+
+## 📥 Importing MovieLens Data
+
+After starting the Docker environment, run:
+
+```bash
+docker compose exec app python scripts/import/import_movielens.py --drop
+```
+
+This command downloads the MovieLens Latest Small dataset and imports the initial MovieLens data into MongoDB.
+
+Imported collections:
+
+* `movies`
+* `users`
+* `reviews`
+
+To validate the imported data, run:
+
+```bash
+docker compose exec app python scripts/import/import_movielens.py --validate-only
+```
+
+Verified imported collection counts:
+
+```text
+movies: 9742
+users: 610
+reviews: 100836
+```
+
+Raw dataset files are ignored by Git through:
+
+```text
+data/raw/
+data/processed/
 ```
 
 ---

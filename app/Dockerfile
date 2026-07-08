@@ -6,5 +6,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app/app.py .
+COPY scripts/ ./scripts/
+COPY data/ ./data/
 
 CMD ["python", "app.py"]
