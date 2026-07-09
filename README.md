@@ -63,6 +63,8 @@ The schema documentation describes collections, fields, references, identifier m
 
 The system supports operations that combine data from multiple collections, enabling the construction of composite views and aggregated results.
 
+The movie detail endpoint uses a MongoDB aggregation pipeline with `$lookup` to combine movie documents with related reviews.
+
 ---
 
 ## 🖥️ Application Stack
@@ -82,9 +84,20 @@ WikiBoxd-BD2/
 ├── app/                  # Flask application
 │   ├── app.py
 │   ├── Dockerfile
-│   └── db/
+│   ├── db/
+│   │   ├── __init__.py
+│   │   └── connection.py
+│   ├── routes/
+│   │   ├── __init__.py
+│   │   ├── health_routes.py
+│   │   └── movie_routes.py
+│   ├── services/
+│   │   ├── __init__.py
+│   │   ├── movie_service.py
+│   │   └── stats_service.py
+│   └── utils/
 │       ├── __init__.py
-│       └── connection.py
+│       └── request_args.py
 ├── data/                 # Dataset folder; raw files are ignored by Git
 ├── docs/                 # Project documentation
 │   └── schema.md
@@ -259,6 +272,211 @@ Verified response after MovieLens import and synthetic seed:
   },
   "database": "wikiboxd",
   "status": "ok"
+}
+```
+
+---
+
+## 🎞️ Movie API Endpoints
+
+### Movie catalog
+
+```bash
+curl "http://localhost:5000/api/movies?page=1&limit=5"
+```
+
+Verified response:
+
+```json
+{
+  "limit": 5,
+  "movies": [
+    {
+      "_id": 117867,
+      "genres": [
+        "Action",
+        "Drama",
+        "Thriller",
+        "War"
+      ],
+      "title": "'71 (2014)"
+    },
+    {
+      "_id": 97757,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Comedy",
+        "Documentary",
+        "Fantasy"
+      ],
+      "title": "'Hellboy': The Seeds of Creation (2004)"
+    },
+    {
+      "_id": 26564,
+      "genres": [
+        "Drama",
+        "Musical"
+      ],
+      "title": "'Round Midnight (1986)"
+    },
+    {
+      "_id": 27751,
+      "genres": [
+        "Drama",
+        "Horror",
+        "Mystery",
+        "Thriller"
+      ],
+      "title": "'Salem's Lot (2004)"
+    },
+    {
+      "_id": 779,
+      "genres": [
+        "Drama",
+        "Romance"
+      ],
+      "title": "'Til There Was You (1997)"
+    }
+  ],
+  "page": 1,
+  "status": "ok",
+  "total": 9742
+}
+```
+
+### Movie search
+
+```bash
+curl "http://localhost:5000/api/movies?search=Toy&limit=5"
+```
+
+Verified response:
+
+```json
+{
+  "limit": 5,
+  "movies": [
+    {
+      "_id": 3086,
+      "genres": [
+        "Children",
+        "Comedy",
+        "Fantasy",
+        "Musical"
+      ],
+      "title": "Babes in Toyland (1934)"
+    },
+    {
+      "_id": 2017,
+      "genres": [
+        "Children",
+        "Fantasy",
+        "Musical"
+      ],
+      "title": "Babes in Toyland (1961)"
+    },
+    {
+      "_id": 5843,
+      "genres": [
+        "Action",
+        "Drama"
+      ],
+      "title": "Toy Soldiers (1991)"
+    },
+    {
+      "_id": 1,
+      "genres": [
+        "Adventure",
+        "Animation",
+        "Children",
+        "Comedy",
+        "Fantasy"
+      ],
+      "title": "Toy Story (1995)"
+    },
+    {
+      "_id": 3114,
+      "genres": [
+        "Adventure",
+        "Animation",
+        "Children",
+        "Comedy",
+        "Fantasy"
+      ],
+      "title": "Toy Story 2 (1999)"
+    }
+  ],
+  "page": 1,
+  "status": "ok",
+  "total": 8
+}
+```
+
+### Movie detail with reviews
+
+```bash
+curl "http://localhost:5000/api/movies/1?review_limit=3"
+```
+
+This endpoint uses MongoDB `$lookup` to combine a movie with related reviews.
+
+Verified response:
+
+```json
+{
+  "movie": {
+    "_id": 1,
+    "average_rating": 3.9209302325581397,
+    "genres": [
+      "Adventure",
+      "Animation",
+      "Children",
+      "Comedy",
+      "Fantasy"
+    ],
+    "review_count": 215,
+    "reviews": [
+      {
+        "_id": "1_1",
+        "rating": 4.0,
+        "review_text": "Enjoyable overall, with some scenes that work very well.",
+        "timestamp": 964982703,
+        "user_id": 1
+      },
+      {
+        "_id": "5_1",
+        "rating": 4.0,
+        "review_text": "A solid viewing experience and a movie worth recommending.",
+        "timestamp": 847434962,
+        "user_id": 5
+      },
+      {
+        "_id": "7_1",
+        "rating": 4.5,
+        "review_text": "One of the most enjoyable entries in my watch history.",
+        "timestamp": 1106635946,
+        "user_id": 7
+      }
+    ],
+    "title": "Toy Story (1995)"
+  },
+  "status": "ok"
+}
+```
+
+### Movie not found
+
+```bash
+curl "http://localhost:5000/api/movies/999999999"
+```
+
+Verified response:
+
+```json
+{
+  "error": "Movie not found",
+  "status": "error"
 }
 ```
 
