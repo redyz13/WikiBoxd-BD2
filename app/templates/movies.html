@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h1 class="mb-1">Movie Catalog</h1>
+      <p class="text-muted mb-0">Browse movies imported from MovieLens.</p>
+    </div>
+  </div>
+
+  <form class="row g-2 mb-4" method="get" action="/movies">
+    <div class="col-md-8">
+      <input class="form-control" type="text" name="search" placeholder="Search by title" value="{{ search }}">
+    </div>
+
+    <div class="col-md-2">
+      <input class="form-control" type="number" name="limit" min="1" max="100" value="{{ limit }}">
+    </div>
+
+    <div class="col-md-2">
+      <button class="btn btn-primary w-100" type="submit">Search</button>
+    </div>
+  </form>
+
+  <p class="text-muted">
+    Showing page {{ page }} with {{ movies|length }} movies. Total results: {{ total }}.
+  </p>
+
+  <div class="list-group">
+    {% for movie in movies %}
+      <a class="list-group-item list-group-item-action" href="/movies/{{ movie._id }}">
+        <div class="d-flex justify-content-between">
+          <strong>{{ movie.title }}</strong>
+          <span class="text-muted">#{{ movie._id }}</span>
+        </div>
+        <small class="text-muted">{{ movie.genres | join(", ") }}</small>
+      </a>
+    {% endfor %}
+  </div>
+
+  <div class="d-flex justify-content-between mt-4">
+    {% if page > 1 %}
+      <a class="btn btn-outline-secondary" href="/movies?page={{ page - 1 }}&limit={{ limit }}&search={{ search }}">Previous</a>
+    {% else %}
+      <span></span>
+    {% endif %}
+
+    {% if page * limit < total %}
+      <a class="btn btn-outline-secondary" href="/movies?page={{ page + 1 }}&limit={{ limit }}&search={{ search }}">Next</a>
+    {% endif %}
+  </div>
+{% endblock %}

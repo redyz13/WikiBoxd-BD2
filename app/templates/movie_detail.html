@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% if movie is none %}
+    <div class="alert alert-danger">Movie not found.</div>
+    <a class="btn btn-secondary" href="/movies">Back to catalog</a>
+  {% else %}
+    <a class="btn btn-outline-secondary mb-3" href="/movies">Back to catalog</a>
+
+    <div class="card mb-4">
+      <div class="card-body">
+        <h1 class="card-title">{{ movie.title }}</h1>
+        <p class="text-muted mb-2">{{ movie.genres | join(", ") }}</p>
+
+        <div class="row">
+          <div class="col-md-4">
+            <strong>Movie ID:</strong> {{ movie._id }}
+          </div>
+          <div class="col-md-4">
+            <strong>Average rating:</strong>
+            {% if movie.average_rating %}
+              {{ "%.2f"|format(movie.average_rating) }}
+            {% else %}
+              N/A
+            {% endif %}
+          </div>
+          <div class="col-md-4">
+            <strong>Reviews:</strong> {{ movie.review_count }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header">
+        Add a review
+      </div>
+
+      <div class="card-body">
+        <form method="post" action="/movies/{{ movie._id }}/reviews">
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label" for="user_id">User ID</label>
+              <input class="form-control" id="user_id" name="user_id" type="number" min="1" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label" for="rating">Rating</label>
+              <input class="form-control" id="rating" name="rating" type="number" min="0.5" max="5" step="0.5" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="review_text">Review text</label>
+              <input class="form-control" id="review_text" name="review_text" type="text" maxlength="500">
+            </div>
+          </div>
+
+          <button class="btn btn-primary mt-3" type="submit">Create review</button>
+        </form>
+      </div>
+    </div>
+
+    <h2>Reviews</h2>
+
+    <div class="list-group">
+      {% for review in movie.reviews %}
+        <div class="list-group-item">
+          <div class="d-flex justify-content-between">
+            <strong>User {{ review.user_id }}</strong>
+            <span>Rating: {{ review.rating }}</span>
+          </div>
+
+          <p class="mb-1">{{ review.review_text }}</p>
+          <small class="text-muted">Review ID: {{ review._id }}</small>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}
