@@ -1,81 +1,21 @@
-from flask import Flask, jsonify
+from flask import Flask
 
-from db import get_database, get_db_name, ping_database
-
-
-app = Flask(__name__)
-
-COLLECTIONS = [
-    "users",
-    "movies",
-    "reviews",
-    "watchlist",
-    "lists",
-    "list_movies",
-]
+from routes import register_routes
 
 
-@app.route("/")
-def home():
-    return "WikiBoxd is running."
+def create_app() -> Flask:
+    app = Flask(__name__)
+
+    @app.route("/")
+    def home():
+        return "WikiBoxd is running."
+
+    register_routes(app)
+
+    return app
 
 
-@app.route("/api/health")
-def health():
-    try:
-        ping_database()
-
-        return jsonify(
-            {
-                "status": "ok",
-                "database": get_db_name(),
-                "mongo_connected": True,
-            }
-        )
-
-    except Exception as error:
-        return (
-            jsonify(
-                {
-                    "status": "error",
-                    "database": get_db_name(),
-                    "mongo_connected": False,
-                    "error": str(error),
-                }
-            ),
-            500,
-        )
-
-
-@app.route("/api/stats")
-def stats():
-    try:
-        db = get_database()
-
-        collection_counts = {
-            collection_name: db[collection_name].count_documents({})
-            for collection_name in COLLECTIONS
-        }
-
-        return jsonify(
-            {
-                "status": "ok",
-                "database": get_db_name(),
-                "collections": collection_counts,
-            }
-        )
-
-    except Exception as error:
-        return (
-            jsonify(
-                {
-                    "status": "error",
-                    "database": get_db_name(),
-                    "error": str(error),
-                }
-            ),
-            500,
-        )
+app = create_app()
 
 
 if __name__ == "__main__":
