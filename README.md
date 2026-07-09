@@ -81,7 +81,10 @@ The system supports operations that combine data from multiple collections, enab
 WikiBoxd-BD2/
 ├── app/                  # Flask application
 │   ├── app.py
-│   └── Dockerfile
+│   ├── Dockerfile
+│   └── db/
+│       ├── __init__.py
+│       └── connection.py
 ├── data/                 # Dataset folder; raw files are ignored by Git
 ├── docs/                 # Project documentation
 │   └── schema.md
@@ -212,6 +215,51 @@ reviews with text: 100836
 watchlist: 6100
 lists: 1220
 list_movies: 6100
+```
+
+---
+
+## 🔌 Base API Endpoints
+
+The Flask backend exposes basic API endpoints for manual verification.
+
+### Health check
+
+```bash
+curl http://localhost:5000/api/health
+```
+
+Verified response:
+
+```json
+{
+  "database": "wikiboxd",
+  "mongo_connected": true,
+  "status": "ok"
+}
+```
+
+### Collection statistics
+
+```bash
+curl http://localhost:5000/api/stats
+```
+
+Verified response after MovieLens import and synthetic seed:
+
+```json
+{
+  "collections": {
+    "list_movies": 6100,
+    "lists": 1220,
+    "movies": 9742,
+    "reviews": 100836,
+    "users": 610,
+    "watchlist": 6100
+  },
+  "database": "wikiboxd",
+  "status": "ok"
+}
 ```
 
 ---
