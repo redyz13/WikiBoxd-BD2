@@ -3,40 +3,54 @@
 {% block content %}
   {% if movie is none %}
     <div class="alert alert-danger">Movie not found.</div>
-    <a class="btn btn-secondary" href="/movies">Back to catalog</a>
+    <a class="btn btn-outline-secondary" href="/movies">Back to catalog</a>
   {% else %}
     <a class="btn btn-outline-secondary mb-3" href="/movies">Back to catalog</a>
 
-    <div class="card mb-4">
-      <div class="card-body">
-        <h1 class="card-title">{{ movie.title }}</h1>
-        <p class="text-muted mb-2">{{ movie.genres | join(", ") }}</p>
+    <div class="detail-hero mb-4">
+      <div class="movie-poster detail-poster">
+        <div class="movie-poster-content">
+          <div class="movie-poster-id">#{{ movie._id }}</div>
+          <div class="movie-poster-title">{{ movie.title }}</div>
+          <div class="movie-genres mt-2">{{ movie.genres | join(", ") }}</div>
+        </div>
+      </div>
 
-        <div class="row">
+      <div class="wb-card p-4">
+        <h1 class="page-title mb-2">{{ movie.title }}</h1>
+        <p class="text-muted mb-4">{{ movie.genres | join(", ") }}</p>
+
+        <div class="row g-3">
           <div class="col-md-4">
-            <strong>Movie ID:</strong> {{ movie._id }}
+            <div class="text-muted">Movie ID</div>
+            <strong>{{ movie._id }}</strong>
           </div>
+
           <div class="col-md-4">
-            <strong>Average rating:</strong>
-            {% if movie.average_rating %}
-              {{ "%.2f"|format(movie.average_rating) }}
-            {% else %}
-              N/A
-            {% endif %}
+            <div class="text-muted">Average rating</div>
+            <strong>
+              {% if movie.average_rating %}
+                {{ "%.2f"|format(movie.average_rating) }}
+              {% else %}
+                N/A
+              {% endif %}
+            </strong>
           </div>
+
           <div class="col-md-4">
-            <strong>Reviews:</strong> {{ movie.review_count }}
+            <div class="text-muted">Reviews</div>
+            <strong>{{ movie.review_count }}</strong>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="card mb-4">
-      <div class="card-header">
-        Add a review
+    <div class="wb-card mb-4">
+      <div class="p-3 border-bottom border-secondary">
+        <strong>Add a review</strong>
       </div>
 
-      <div class="card-body">
+      <div class="p-3">
         <form method="post" action="/movies/{{ movie._id }}/reviews">
           <div class="row g-3">
             <div class="col-md-3">
@@ -60,11 +74,11 @@
       </div>
     </div>
 
-    <h2>Reviews</h2>
+    <h2 class="mb-3">Reviews</h2>
 
     <div class="list-group">
       {% for review in movie.reviews %}
-        <div class="list-group-item">
+        <div class="list-group-item review-item">
           <div class="d-flex justify-content-between">
             <strong>User {{ review.user_id }}</strong>
             <span>Rating: {{ review.rating }}</span>

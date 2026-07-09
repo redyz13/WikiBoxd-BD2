@@ -1,11 +1,9 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-      <h1 class="mb-1">Movie Catalog</h1>
-      <p class="text-muted mb-0">Browse movies imported from MovieLens.</p>
-    </div>
+  <div class="mb-4">
+    <h1 class="page-title mb-1">Movie Catalog</h1>
+    <p class="text-muted mb-0">Browse movies imported from MovieLens.</p>
   </div>
 
   <form class="row g-2 mb-4" method="get" action="/movies">
@@ -26,14 +24,16 @@
     Showing page {{ page }} with {{ movies|length }} movies. Total results: {{ total }}.
   </p>
 
-  <div class="list-group">
+  <div class="movie-grid">
     {% for movie in movies %}
-      <a class="list-group-item list-group-item-action" href="/movies/{{ movie._id }}">
-        <div class="d-flex justify-content-between">
-          <strong>{{ movie.title }}</strong>
-          <span class="text-muted">#{{ movie._id }}</span>
+      <a class="movie-tile" href="/movies/{{ movie._id }}">
+        <div class="movie-poster">
+          <div class="movie-poster-content">
+            <div class="movie-poster-id">#{{ movie._id }}</div>
+            <div class="movie-poster-title">{{ movie.title }}</div>
+            <div class="movie-genres mt-2">{{ movie.genres | join(", ") }}</div>
+          </div>
         </div>
-        <small class="text-muted">{{ movie.genres | join(", ") }}</small>
       </a>
     {% endfor %}
   </div>

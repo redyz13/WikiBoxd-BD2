@@ -1,0 +1,199 @@
+:root {
+  --wikiboxd-pink: #E75A7C;
+  --wikiboxd-black: #111111;
+  --wikiboxd-dark: #171717;
+  --wikiboxd-card: #1f1f1f;
+  --wikiboxd-border: #333333;
+  --wikiboxd-text: #f5f5f5;
+  --wikiboxd-muted: #bdbdbd;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--wikiboxd-black);
+  color: var(--wikiboxd-text);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.navbar {
+  background: var(--wikiboxd-black) !important;
+  border-bottom: 1px solid var(--wikiboxd-border);
+}
+
+.navbar-brand {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.brand-wiki {
+  color: var(--wikiboxd-pink);
+}
+
+.brand-boxd {
+  color: var(--wikiboxd-text);
+}
+
+.page-title {
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.text-muted {
+  color: var(--wikiboxd-muted) !important;
+}
+
+.form-control {
+  background: #181818;
+  color: var(--wikiboxd-text);
+  border-color: var(--wikiboxd-border);
+}
+
+.form-control:focus {
+  background: #181818;
+  color: var(--wikiboxd-text);
+  border-color: var(--wikiboxd-pink);
+  box-shadow: 0 0 0 0.2rem rgba(231, 90, 124, 0.25);
+}
+
+.btn-primary {
+  background: var(--wikiboxd-pink);
+  border-color: var(--wikiboxd-pink);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: #d94d70;
+  border-color: #d94d70;
+}
+
+.btn-outline-secondary {
+  color: var(--wikiboxd-text);
+  border-color: var(--wikiboxd-border);
+}
+
+.btn-outline-secondary:hover {
+  background: var(--wikiboxd-pink);
+  border-color: var(--wikiboxd-pink);
+  color: #ffffff;
+}
+
+.wb-card {
+  background: var(--wikiboxd-card);
+  border: 1px solid var(--wikiboxd-border);
+  border-radius: 16px;
+}
+
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 1.25rem;
+}
+
+.movie-tile {
+  display: block;
+  color: var(--wikiboxd-text);
+  text-decoration: none;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.movie-tile:hover {
+  color: var(--wikiboxd-text);
+  transform: translateY(-4px);
+}
+
+.movie-poster {
+  position: relative;
+  min-height: 245px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--wikiboxd-border);
+  background:
+    linear-gradient(145deg, rgba(231, 90, 124, 0.95), rgba(17, 17, 17, 0.9)),
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.22), transparent 30%);
+  box-shadow: 0 18px 35px rgba(0, 0, 0, 0.35);
+}
+
+.movie-poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, transparent 35%, rgba(17, 17, 17, 0.95)),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.04) 0,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px,
+      transparent 12px
+    );
+}
+
+.movie-poster-content {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1rem;
+}
+
+.movie-poster-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.movie-poster-id {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.8rem;
+  margin-bottom: 0.35rem;
+}
+
+.movie-genres {
+  color: var(--wikiboxd-muted);
+  font-size: 0.85rem;
+}
+
+.detail-hero {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) 1fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.detail-poster {
+  min-height: 340px;
+}
+
+.review-item {
+  background: var(--wikiboxd-card);
+  border: 1px solid var(--wikiboxd-border);
+  color: var(--wikiboxd-text);
+}
+
+.alert-success {
+  background: rgba(231, 90, 124, 0.18);
+  border-color: rgba(231, 90, 124, 0.45);
+  color: var(--wikiboxd-text);
+}
+
+.alert-warning,
+.alert-danger {
+  background: #2a1d1d;
+  border-color: #5c2d2d;
+  color: var(--wikiboxd-text);
+}
+
+@media (max-width: 768px) {
+  .detail-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-poster {
+    min-height: 280px;
+  }
+}
