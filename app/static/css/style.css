@@ -221,3 +221,39 @@ button:disabled {
     min-height: 280px;
   }
 }
+
+.btn-primary,
+.btn-primary:focus,
+.btn-primary:active,
+.btn-primary:focus-visible,
+.btn-primary:first-child:active,
+:not(.btn-check) + .btn-primary:active {
+  background-color: var(--wikiboxd-pink);
+  border-color: var(--wikiboxd-pink);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.btn-primary:hover {
+  background-color: #d94d70;
+  border-color: #d94d70;
+  color: #ffffff;
+}
+
+.btn-outline-secondary,
+.btn-outline-secondary:focus,
+.btn-outline-secondary:active,
+.btn-outline-secondary:focus-visible,
+.btn-outline-secondary:first-child:active,
+:not(.btn-check) + .btn-outline-secondary:active {
+  background-color: transparent;
+  border-color: var(--wikiboxd-border);
+  color: var(--wikiboxd-text);
+  box-shadow: none;
+}
+
+.btn-outline-secondary:hover {
+  background-color: var(--wikiboxd-pink);
+  border-color: var(--wikiboxd-pink);
+  color: #ffffff;
+}
