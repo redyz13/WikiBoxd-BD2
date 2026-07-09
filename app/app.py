@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask
 
 from routes import register_routes
@@ -5,6 +7,7 @@ from routes import register_routes
 
 def create_app() -> Flask:
     app = Flask(__name__)
+    app.secret_key = os.getenv("SECRET_KEY", "wikiboxd-dev-secret-key")
 
     @app.route("/")
     def home():
