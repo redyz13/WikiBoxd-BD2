@@ -50,6 +50,20 @@ body {
   border-color: var(--wikiboxd-border);
 }
 
+.form-control::placeholder {
+  color: #d9d9d9;
+  opacity: 1;
+}
+
+.form-control::-webkit-input-placeholder {
+  color: #d9d9d9;
+}
+
+.form-control::-moz-placeholder {
+  color: #d9d9d9;
+  opacity: 1;
+}
+
 .form-control:focus {
   background: #181818;
   color: var(--wikiboxd-text);
@@ -79,6 +93,11 @@ body {
   color: #ffffff;
 }
 
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .wb-card {
   background: var(--wikiboxd-card);
   border: 1px solid var(--wikiboxd-border);
@@ -89,6 +108,11 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 1.25rem;
+}
+
+.movie-grid.is-loading {
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .movie-tile {
