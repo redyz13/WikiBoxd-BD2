@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#111111"></rect>
+
+  <text x="8" y="43" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="33" font-weight="800" letter-spacing="-4" fill="#E75A7C">W</text>
+
+  <text x="31" y="43" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="33" font-weight="800" letter-spacing="-4" fill="#F5F5F5">B</text>
+</svg>
