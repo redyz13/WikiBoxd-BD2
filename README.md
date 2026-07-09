@@ -81,7 +81,7 @@ The movie detail endpoint uses a MongoDB aggregation pipeline with `$lookup` to 
 
 ```text
 WikiBoxd-BD2/
-├── app/                  # Flask application
+├── app/
 │   ├── app.py
 │   ├── Dockerfile
 │   ├── db/
@@ -90,19 +90,26 @@ WikiBoxd-BD2/
 │   ├── routes/
 │   │   ├── __init__.py
 │   │   ├── health_routes.py
-│   │   └── movie_routes.py
+│   │   ├── movie_routes.py
+│   │   ├── review_routes.py
+│   │   └── ui_routes.py
 │   ├── services/
 │   │   ├── __init__.py
 │   │   ├── movie_service.py
+│   │   ├── review_service.py
 │   │   └── stats_service.py
+│   ├── templates/
+│   │   ├── base.html
+│   │   ├── movies.html
+│   │   └── movie_detail.html
 │   └── utils/
 │       ├── __init__.py
 │       └── request_args.py
-├── data/                 # Dataset folder; raw files are ignored by Git
-├── docs/                 # Project documentation
+├── data/
+├── docs/
 │   └── schema.md
-├── notebooks/            # Data exploration and prototyping
-├── scripts/              # Import, seed, and utility scripts
+├── notebooks/
+├── scripts/
 │   ├── import/
 │   │   └── import_movielens.py
 │   └── seed/
@@ -124,7 +131,7 @@ Each change is developed on a dedicated branch and delivered through a pull requ
 
 ## 🐳 Running WikiBoxd with Docker
 
-### 1️⃣ Build and start the application
+### Build and start the application
 
 From the project root, run:
 
@@ -137,15 +144,13 @@ This command starts:
 * `mongo` → MongoDB database
 * `app` → WikiBoxd Flask application
 
-The application will be available at:
+The application is available at:
 
 ```text
 http://localhost:5000
 ```
 
----
-
-### 2️⃣ Stop the application
+### Stop the application
 
 ```bash
 docker compose down
@@ -234,8 +239,6 @@ list_movies: 6100
 
 ## 🔌 Base API Endpoints
 
-The Flask backend exposes basic API endpoints for manual verification.
-
 ### Health check
 
 ```bash
@@ -285,65 +288,7 @@ Verified response after MovieLens import and synthetic seed:
 curl "http://localhost:5000/api/movies?page=1&limit=5"
 ```
 
-Verified response:
-
-```json
-{
-  "limit": 5,
-  "movies": [
-    {
-      "_id": 117867,
-      "genres": [
-        "Action",
-        "Drama",
-        "Thriller",
-        "War"
-      ],
-      "title": "'71 (2014)"
-    },
-    {
-      "_id": 97757,
-      "genres": [
-        "Action",
-        "Adventure",
-        "Comedy",
-        "Documentary",
-        "Fantasy"
-      ],
-      "title": "'Hellboy': The Seeds of Creation (2004)"
-    },
-    {
-      "_id": 26564,
-      "genres": [
-        "Drama",
-        "Musical"
-      ],
-      "title": "'Round Midnight (1986)"
-    },
-    {
-      "_id": 27751,
-      "genres": [
-        "Drama",
-        "Horror",
-        "Mystery",
-        "Thriller"
-      ],
-      "title": "'Salem's Lot (2004)"
-    },
-    {
-      "_id": 779,
-      "genres": [
-        "Drama",
-        "Romance"
-      ],
-      "title": "'Til There Was You (1997)"
-    }
-  ],
-  "page": 1,
-  "status": "ok",
-  "total": 9742
-}
-```
+This endpoint returns a paginated movie catalog.
 
 ### Movie search
 
@@ -351,66 +296,10 @@ Verified response:
 curl "http://localhost:5000/api/movies?search=Toy&limit=5"
 ```
 
-Verified response:
+Verified search result count for `Toy`:
 
-```json
-{
-  "limit": 5,
-  "movies": [
-    {
-      "_id": 3086,
-      "genres": [
-        "Children",
-        "Comedy",
-        "Fantasy",
-        "Musical"
-      ],
-      "title": "Babes in Toyland (1934)"
-    },
-    {
-      "_id": 2017,
-      "genres": [
-        "Children",
-        "Fantasy",
-        "Musical"
-      ],
-      "title": "Babes in Toyland (1961)"
-    },
-    {
-      "_id": 5843,
-      "genres": [
-        "Action",
-        "Drama"
-      ],
-      "title": "Toy Soldiers (1991)"
-    },
-    {
-      "_id": 1,
-      "genres": [
-        "Adventure",
-        "Animation",
-        "Children",
-        "Comedy",
-        "Fantasy"
-      ],
-      "title": "Toy Story (1995)"
-    },
-    {
-      "_id": 3114,
-      "genres": [
-        "Adventure",
-        "Animation",
-        "Children",
-        "Comedy",
-        "Fantasy"
-      ],
-      "title": "Toy Story 2 (1999)"
-    }
-  ],
-  "page": 1,
-  "status": "ok",
-  "total": 8
-}
+```text
+total: 8
 ```
 
 ### Movie detail with reviews
@@ -421,48 +310,13 @@ curl "http://localhost:5000/api/movies/1?review_limit=3"
 
 This endpoint uses MongoDB `$lookup` to combine a movie with related reviews.
 
-Verified response:
+Verified response includes:
 
-```json
-{
-  "movie": {
-    "_id": 1,
-    "average_rating": 3.9209302325581397,
-    "genres": [
-      "Adventure",
-      "Animation",
-      "Children",
-      "Comedy",
-      "Fantasy"
-    ],
-    "review_count": 215,
-    "reviews": [
-      {
-        "_id": "1_1",
-        "rating": 4.0,
-        "review_text": "Enjoyable overall, with some scenes that work very well.",
-        "timestamp": 964982703,
-        "user_id": 1
-      },
-      {
-        "_id": "5_1",
-        "rating": 4.0,
-        "review_text": "A solid viewing experience and a movie worth recommending.",
-        "timestamp": 847434962,
-        "user_id": 5
-      },
-      {
-        "_id": "7_1",
-        "rating": 4.5,
-        "review_text": "One of the most enjoyable entries in my watch history.",
-        "timestamp": 1106635946,
-        "user_id": 7
-      }
-    ],
-    "title": "Toy Story (1995)"
-  },
-  "status": "ok"
-}
+```text
+title: Toy Story (1995)
+review_count: 215
+average_rating: 3.9209302325581397
+reviews: 3 returned with review_limit=3
 ```
 
 ### Movie not found
@@ -479,5 +333,131 @@ Verified response:
   "status": "error"
 }
 ```
+
+---
+
+## ✍️ Review API Endpoints
+
+The backend exposes CRUD operations for reviews.
+
+### Read reviews
+
+```bash
+curl "http://localhost:5000/api/reviews?movie_id=1&limit=3"
+```
+
+Verified response includes:
+
+```text
+status: ok
+total: 215
+reviews returned: 3
+```
+
+### Create review
+
+PowerShell example:
+
+```powershell
+curl.exe -X POST "http://localhost:5000/api/reviews" `
+  -H "Content-Type: application/json" `
+  -d '{ "user_id": 1, "movie_id": 117867, "rating": 4.5, "review_text": "Manual API test review." }'
+```
+
+Verified response:
+
+```json
+{
+  "review": {
+    "_id": "1_117867",
+    "movie_id": 117867,
+    "rating": 4.5,
+    "review_text": "Manual API test review.",
+    "user_id": 1
+  },
+  "status": "ok"
+}
+```
+
+### Update review
+
+```powershell
+curl.exe -X PUT "http://localhost:5000/api/reviews/1_117867" `
+  -H "Content-Type: application/json" `
+  -d '{ "rating": 4.0, "review_text": "Updated manual API test review." }'
+```
+
+Verified response:
+
+```json
+{
+  "review": {
+    "_id": "1_117867",
+    "movie_id": 117867,
+    "rating": 4.0,
+    "review_text": "Updated manual API test review.",
+    "user_id": 1
+  },
+  "status": "ok"
+}
+```
+
+### Delete review
+
+```bash
+curl.exe -X DELETE "http://localhost:5000/api/reviews/1_117867"
+```
+
+Verified response:
+
+```json
+{
+  "deleted": true,
+  "review_id": "1_117867",
+  "status": "ok"
+}
+```
+
+---
+
+## 🖼️ Minimal Web UI
+
+WikiBoxd includes a minimal Bootstrap-based UI for manual interaction with the database.
+
+### Movie catalog page
+
+```text
+http://localhost:5000/movies
+```
+
+The page supports:
+
+* movie browsing
+* title search
+* limit selection
+* navigation to movie detail pages
+
+### Movie detail page
+
+```text
+http://localhost:5000/movies/117867
+```
+
+The page shows:
+
+* movie title
+* genres
+* average rating
+* review count
+* existing reviews
+* a form to create a new review
+
+Verified UI operation:
+
+```text
+Created a review for user_id=1 and movie_id=117867 from the movie detail page.
+```
+
+The test review was removed after verification through the review delete API.
 
 ---
