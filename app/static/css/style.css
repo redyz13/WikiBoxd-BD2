@@ -257,3 +257,85 @@ button:disabled {
   border-color: var(--wikiboxd-pink);
   color: #ffffff;
 }
+
+.movie-hero {
+  padding: 1.25rem;
+}
+
+.movie-info-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.75rem 0;
+}
+
+.poster-detail {
+  min-height: 360px;
+  border-radius: 18px;
+  border: 1px solid var(--wikiboxd-border, #333333);
+  background:
+    radial-gradient(circle at top left, rgba(231, 90, 124, 0.35), transparent 34%),
+    linear-gradient(145deg, #222222 0%, #111111 58%, #050505 100%);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: flex-end;
+  padding: 1.25rem;
+  overflow: hidden;
+  position: relative;
+}
+
+.poster-detail::before {
+  content: "WikiBoxd";
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  color: var(--wikiboxd-pink, #E75A7C);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.poster-detail::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(231, 90, 124, 0.22);
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+.poster-title {
+  position: relative;
+  z-index: 1;
+  color: #ffffff;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.05;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+
+.movie-meta {
+  color: var(--wikiboxd-text, #ffffff);
+}
+
+.form-select {
+  background-color: #ffffff;
+  border-color: var(--wikiboxd-border, #333333);
+  color: #111111;
+}
+
+.form-select:focus {
+  border-color: var(--wikiboxd-pink, #E75A7C);
+  box-shadow: 0 0 0 0.2rem rgba(231, 90, 124, 0.25);
+}
+
+@media (max-width: 767.98px) {
+  .poster-detail {
+    min-height: 260px;
+  }
+
+  .movie-info-panel {
+    padding: 0;
+  }
+}
