@@ -15,6 +15,7 @@ WikiBoxd supports:
 * custom movie lists
 * REST APIs
 * a minimal Bootstrap-based UI
+* MongoDB indexes and lightweight query benchmarks
 
 ---
 
@@ -39,7 +40,7 @@ Since MovieLens does not provide full cinematic metadata such as posters, direct
 * custom lists
 * movie-list relationships
 
-Posters and richer metadata are considered optional future work.
+Posters and richer movie metadata are considered optional future work.
 
 ---
 
@@ -91,6 +92,12 @@ Implemented examples include:
 
 The movie detail query uses `$lookup`, satisfying the required join-like operation between collections.
 
+Golden query outputs for manual verification are documented in:
+
+```text
+docs/query_outputs.md
+```
+
 ---
 
 ## 🖥️ Stack
@@ -100,6 +107,7 @@ The movie detail query uses `$lookup`, satisfying the required join-like operati
 * **Frontend:** HTML, CSS, Bootstrap
 * **Environment:** Docker Compose
 * **Architecture:** local single-node MongoDB setup
+* **Benchmarking:** Python scripts over representative MongoDB queries
 
 The project does not use sharding, replica sets, cloud clusters or secondary databases.
 
@@ -291,6 +299,39 @@ Authentication is intentionally outside the current implementation scope.
 
 ---
 
+## ⚙️ Indexes and Benchmark
+
+WikiBoxd defines MongoDB indexes on the required fields:
+
+* `movies.title`
+* `reviews.movie_id`
+* `reviews.user_id`
+
+Manage indexes:
+
+```bash
+docker compose exec app python scripts/indexes/manage_indexes.py create
+docker compose exec app python scripts/indexes/manage_indexes.py list
+docker compose exec app python scripts/indexes/manage_indexes.py drop
+```
+
+Run the benchmark with and without indexes:
+
+```bash
+docker compose exec app python scripts/benchmark/benchmark_indexes.py --iterations 100 --warmup 10 --keep-indexes
+```
+
+The benchmark compares representative queries:
+
+* movie title lookup
+* reviews by movie
+* reviews by user
+* movie detail aggregation with `$lookup`
+
+The benchmark is intended as a lightweight local micro-benchmark for academic verification, not as a production load test.
+
+---
+
 ## 🧪 Verification
 
 The project has been manually verified through Docker Compose using API calls and browser interactions.
@@ -306,11 +347,11 @@ Verified areas:
 * review CRUD
 * watchlist operations
 * custom list operations
+* index creation, listing and removal
+* benchmark execution with and without indexes
 * movie catalog UI
 * movie detail UI
 * user dashboard UI
-
-Indexing and benchmark documentation are handled in the dedicated performance issue.
 
 ---
 
