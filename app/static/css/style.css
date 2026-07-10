@@ -44,6 +44,14 @@ body {
   color: var(--wikiboxd-muted) !important;
 }
 
+.wb-card {
+  background: var(--wikiboxd-card);
+  border: 1px solid var(--wikiboxd-border);
+  border-radius: 16px;
+}
+
+/* Forms */
+
 .form-control {
   background: #181818;
   color: var(--wikiboxd-text);
@@ -55,15 +63,6 @@ body {
   opacity: 1;
 }
 
-.form-control::-webkit-input-placeholder {
-  color: #d9d9d9;
-}
-
-.form-control::-moz-placeholder {
-  color: #d9d9d9;
-  opacity: 1;
-}
-
 .form-control:focus {
   background: #181818;
   color: var(--wikiboxd-text);
@@ -71,26 +70,17 @@ body {
   box-shadow: 0 0 0 0.2rem rgba(231, 90, 124, 0.25);
 }
 
-.btn-primary {
-  background: var(--wikiboxd-pink);
-  border-color: var(--wikiboxd-pink);
-  color: #ffffff;
-}
-
-.btn-primary:hover {
-  background: #d94d70;
-  border-color: #d94d70;
-}
-
-.btn-outline-secondary {
-  color: var(--wikiboxd-text);
+.form-select {
+  background-color: #181818;
   border-color: var(--wikiboxd-border);
+  color: var(--wikiboxd-text);
 }
 
-.btn-outline-secondary:hover {
-  background: var(--wikiboxd-pink);
+.form-select:focus {
+  background-color: #181818;
+  color: var(--wikiboxd-text);
   border-color: var(--wikiboxd-pink);
-  color: #ffffff;
+  box-shadow: 0 0 0 0.2rem rgba(231, 90, 124, 0.25);
 }
 
 button:disabled {
@@ -98,129 +88,7 @@ button:disabled {
   cursor: not-allowed;
 }
 
-.wb-card {
-  background: var(--wikiboxd-card);
-  border: 1px solid var(--wikiboxd-border);
-  border-radius: 16px;
-}
-
-.movie-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 1.25rem;
-}
-
-.movie-grid.is-loading {
-  opacity: 0.55;
-  pointer-events: none;
-}
-
-.movie-tile {
-  display: block;
-  color: var(--wikiboxd-text);
-  text-decoration: none;
-  transition: transform 0.15s ease, border-color 0.15s ease;
-}
-
-.movie-tile:hover {
-  color: var(--wikiboxd-text);
-  transform: translateY(-4px);
-}
-
-.movie-poster {
-  position: relative;
-  min-height: 245px;
-  border-radius: 18px;
-  overflow: hidden;
-  border: 1px solid var(--wikiboxd-border);
-  background:
-    linear-gradient(145deg, rgba(231, 90, 124, 0.95), rgba(17, 17, 17, 0.9)),
-    radial-gradient(circle at top left, rgba(255, 255, 255, 0.22), transparent 30%);
-  box-shadow: 0 18px 35px rgba(0, 0, 0, 0.35);
-}
-
-.movie-poster::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to bottom, transparent 35%, rgba(17, 17, 17, 0.95)),
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.04) 0,
-      rgba(255, 255, 255, 0.04) 1px,
-      transparent 1px,
-      transparent 12px
-    );
-}
-
-.movie-poster-content {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 1rem;
-}
-
-.movie-poster-title {
-  font-size: 1.05rem;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-}
-
-.movie-poster-id {
-  color: rgba(255, 255, 255, 0.68);
-  font-size: 0.8rem;
-  margin-bottom: 0.35rem;
-}
-
-.movie-genres {
-  color: var(--wikiboxd-muted);
-  font-size: 0.85rem;
-}
-
-.detail-hero {
-  display: grid;
-  grid-template-columns: minmax(180px, 240px) 1fr;
-  gap: 1.5rem;
-  align-items: stretch;
-}
-
-.detail-poster {
-  min-height: 340px;
-}
-
-.review-item {
-  background: var(--wikiboxd-card);
-  border: 1px solid var(--wikiboxd-border);
-  color: var(--wikiboxd-text);
-}
-
-.alert-success {
-  background: rgba(231, 90, 124, 0.18);
-  border-color: rgba(231, 90, 124, 0.45);
-  color: var(--wikiboxd-text);
-}
-
-.alert-warning,
-.alert-danger {
-  background: #2a1d1d;
-  border-color: #5c2d2d;
-  color: var(--wikiboxd-text);
-}
-
-@media (max-width: 768px) {
-  .detail-hero {
-    grid-template-columns: 1fr;
-  }
-
-  .detail-poster {
-    min-height: 280px;
-  }
-}
+/* Buttons */
 
 .btn-primary,
 .btn-primary:focus,
@@ -258,84 +126,241 @@ button:disabled {
   color: #ffffff;
 }
 
-.movie-hero {
-  padding: 1.25rem;
+/* Movie catalog */
+
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1.35rem;
 }
 
-.movie-info-panel {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0.75rem 0;
-}
-
-.poster-detail {
-  min-height: 360px;
-  border-radius: 18px;
-  border: 1px solid var(--wikiboxd-border, #333333);
-  background:
-    radial-gradient(circle at top left, rgba(231, 90, 124, 0.35), transparent 34%),
-    linear-gradient(145deg, #222222 0%, #111111 58%, #050505 100%);
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
-  display: flex;
-  align-items: flex-end;
-  padding: 1.25rem;
-  overflow: hidden;
-  position: relative;
-}
-
-.poster-detail::before {
-  content: "WikiBoxd";
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
-  color: var(--wikiboxd-pink, #E75A7C);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.poster-detail::after {
-  content: "";
-  position: absolute;
-  inset: 14px;
-  border: 1px solid rgba(231, 90, 124, 0.22);
-  border-radius: 14px;
+.movie-grid.is-loading {
+  opacity: 0.55;
   pointer-events: none;
 }
 
-.poster-title {
+.movie-card {
+  display: block;
+  color: var(--wikiboxd-text);
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+
+.movie-card:hover {
+  color: var(--wikiboxd-text);
+  text-decoration: none;
+  transform: translateY(-4px);
+}
+
+.movie-card h2 {
+  color: var(--wikiboxd-text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0 0 0.45rem 0;
+  letter-spacing: -0.03em;
+}
+
+.movie-card-body {
+  padding-top: 0.75rem;
+}
+
+.movie-genres {
+  color: var(--wikiboxd-muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.movie-meta-small {
+  color: var(--wikiboxd-muted);
+  font-size: 0.85rem;
+  margin-top: 0.4rem;
+}
+
+/* Poster base */
+
+.movie-poster {
   position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--wikiboxd-border);
+  background:
+    linear-gradient(145deg, rgba(231, 90, 124, 0.95), rgba(17, 17, 17, 0.9)),
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.22), transparent 30%);
+  box-shadow: 0 18px 35px rgba(0, 0, 0, 0.35);
+}
+
+.movie-poster:not(.has-real-poster)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, transparent 35%, rgba(17, 17, 17, 0.95)),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.04) 0,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px,
+      transparent 12px
+    );
+}
+
+.movie-poster-content {
+  position: absolute;
+  inset: 0;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1rem;
+}
+
+.movie-poster-title {
   color: #ffffff;
-  font-size: 1.6rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.movie-poster-id {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.8rem;
+  margin-bottom: 0.35rem;
+}
+
+.movie-poster-year {
+  color: var(--wikiboxd-pink);
   font-weight: 800;
-  line-height: 1.05;
-  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  letter-spacing: 0.04em;
+  margin-top: 0.35rem;
 }
 
-.movie-meta {
-  color: var(--wikiboxd-text, #ffffff);
+/* Real posters */
+
+.movie-poster.has-real-poster {
+  padding: 0;
+  overflow: hidden;
+  background: #111111;
 }
 
-.form-select {
-  background-color: #ffffff;
-  border-color: var(--wikiboxd-border, #333333);
-  color: #111111;
+.movie-poster.has-real-poster::after {
+  display: none;
 }
 
-.form-select:focus {
-  border-color: var(--wikiboxd-pink, #E75A7C);
-  box-shadow: 0 0 0 0.2rem rgba(231, 90, 124, 0.25);
+.movie-poster-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #111111;
+  object-fit: cover;
+  object-position: center;
 }
 
-@media (max-width: 767.98px) {
-  .poster-detail {
-    min-height: 260px;
+/* Catalog cards */
+
+.movie-card .movie-poster {
+  min-height: 265px;
+}
+
+.movie-card .movie-poster.has-real-poster .movie-poster-image {
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* Movie detail */
+
+.detail-hero {
+  display: grid;
+  grid-template-columns: minmax(190px, 280px) 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.detail-poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  min-height: unset;
+}
+
+.detail-poster.has-real-poster .movie-poster-image {
+  object-fit: cover;
+  object-position: center top;
+  width: 100%;
+  height: 100%;
+  min-height: unset;
+  background: #111111;
+}
+
+.metadata-box {
+  border-top: 1px solid var(--wikiboxd-border);
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+}
+
+.metadata-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+}
+
+.metadata-label {
+  color: var(--wikiboxd-muted);
+  font-size: 0.85rem;
+}
+
+.metadata-value {
+  color: var(--wikiboxd-text);
+  font-weight: 700;
+}
+
+.movie-overview {
+  color: var(--wikiboxd-text);
+  line-height: 1.6;
+}
+
+.metadata-source {
+  color: var(--wikiboxd-muted);
+  font-size: 0.85rem;
+}
+
+/* Reviews */
+
+.review-item {
+  background: var(--wikiboxd-card);
+  border: 1px solid var(--wikiboxd-border);
+  color: var(--wikiboxd-text);
+}
+
+/* Alerts */
+
+.alert-success {
+  background: rgba(231, 90, 124, 0.18);
+  border-color: rgba(231, 90, 124, 0.45);
+  color: var(--wikiboxd-text);
+}
+
+.alert-warning,
+.alert-danger {
+  background: #2a1d1d;
+  border-color: #5c2d2d;
+  color: var(--wikiboxd-text);
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .detail-hero {
+    grid-template-columns: 1fr;
   }
 
-  .movie-info-panel {
-    padding: 0;
+  .detail-poster {
+    max-width: 280px;
+  }
+
+  .detail-poster.has-real-poster .movie-poster-image {
+    min-height: unset;
   }
 }

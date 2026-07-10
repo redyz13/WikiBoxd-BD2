@@ -1,15 +1,13 @@
-const searchInput = document.getElementById("movie-search");
-const limitInput = document.getElementById("movie-limit");
+const searchInput = document.getElementById("movie-search-input");
+const limitSelect = document.getElementById("movie-limit-select");
+const sortSelect = document.getElementById("movie-sort-select");
 const movieGrid = document.getElementById("movie-grid");
-const resultsInfo = document.getElementById("results-info");
-const previousButton = document.getElementById("previous-page");
-const nextButton = document.getElementById("next-page");
+const resultCount = document.getElementById("movie-result-count");
 
-let currentPage = 1;
-let debounceTimer = null;
+let searchTimeout = null;
 
 function escapeHtml(value) {
-  return String(value)
+  return String(value ?? "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
@@ -17,105 +15,115 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
-function renderMovies(movies) {
-  movieGrid.innerHTML = "";
+function renderGenres(genres) {
+  if (!Array.isArray(genres)) {
+    return "";
+  }
 
-  if (movies.length === 0) {
-    movieGrid.innerHTML = `
-      <div class="wb-card p-4">
-        <p class="mb-0 text-muted">No movies found.</p>
+  return genres.map(escapeHtml).join(", ");
+}
+
+function renderPoster(movie) {
+  if (movie.poster_url) {
+    return `
+      <div class="movie-poster has-real-poster">
+        <img class="movie-poster-image" src="${escapeHtml(movie.poster_url)}" alt="${escapeHtml(movie.title)} poster">
       </div>
     `;
+  }
+
+  return `
+    <div class="movie-poster">
+      <div class="movie-poster-content">
+        <div class="movie-poster-id">#${escapeHtml(movie._id)}</div>
+        <div class="movie-poster-title">${escapeHtml(movie.title)}</div>
+        ${movie.release_year ? `<div class="movie-poster-year">${escapeHtml(movie.release_year)}</div>` : ""}
+      </div>
+    </div>
+  `;
+}
+
+function renderRating(movie) {
+  if (!movie.review_count || !movie.average_rating) {
+    return "";
+  }
+
+  return `
+    <div class="movie-meta-small">
+      ★ ${Number(movie.average_rating).toFixed(2)} · ${escapeHtml(movie.review_count)} reviews
+    </div>
+  `;
+}
+
+function renderMovie(movie, userId) {
+  const detailUrl = `/movies/${encodeURIComponent(movie._id)}?user_id=${encodeURIComponent(userId)}`;
+
+  const secondaryMeta = movie.director
+    ? `Directed by ${escapeHtml(movie.director)}`
+    : movie.release_year
+      ? escapeHtml(movie.release_year)
+      : "";
+
+  return `
+    <a class="movie-card" href="${detailUrl}">
+      ${renderPoster(movie)}
+
+      <div class="movie-card-body">
+        <h2>${escapeHtml(movie.title)}</h2>
+        <div class="movie-genres">${renderGenres(movie.genres)}</div>
+        ${renderRating(movie)}
+        ${secondaryMeta ? `<div class="movie-meta-small">${secondaryMeta}</div>` : ""}
+      </div>
+    </a>
+  `;
+}
+
+async function fetchMovies() {
+  if (!searchInput || !limitSelect || !sortSelect || !movieGrid || !resultCount) {
     return;
   }
 
-  movies.forEach((movie) => {
-    const genres = Array.isArray(movie.genres) ? movie.genres.join(", ") : "";
-    const tile = document.createElement("a");
-
-    tile.className = "movie-tile";
-    tile.href = `/movies/${movie._id}`;
-    tile.innerHTML = `
-      <div class="movie-poster">
-        <div class="movie-poster-content">
-          <div class="movie-poster-id">#${escapeHtml(movie._id)}</div>
-          <div class="movie-poster-title">${escapeHtml(movie.title)}</div>
-          <div class="movie-genres mt-2">${escapeHtml(genres)}</div>
-        </div>
-      </div>
-    `;
-
-    movieGrid.appendChild(tile);
-  });
-}
-
-function updatePagination(page, limit, total) {
-  previousButton.disabled = page <= 1;
-  nextButton.disabled = page * limit >= total;
-}
-
-async function loadMovies({ resetPage = false } = {}) {
-  if (resetPage) {
-    currentPage = 1;
-  }
-
+  const userId = movieGrid.dataset.userId || "1";
   const search = searchInput.value.trim();
-  const limit = Math.max(1, Math.min(Number(limitInput.value) || 20, 100));
+  const limit = limitSelect.value || "100";
+  const sortBy = sortSelect.value || "score";
 
   const params = new URLSearchParams({
-    page: currentPage,
+    search,
     limit,
+    sort_by: sortBy,
+    page: "1",
   });
 
-  if (search !== "") {
-    params.set("search", search);
+  const response = await fetch(`/api/movies?${params.toString()}`);
+  const payload = await response.json();
+
+  if (payload.status !== "ok") {
+    return;
   }
 
-  movieGrid.classList.add("is-loading");
+  movieGrid.dataset.sortBy = sortBy;
 
-  try {
-    const response = await fetch(`/api/movies?${params.toString()}`);
-    const data = await response.json();
+  movieGrid.innerHTML = payload.movies
+    .map((movie) => renderMovie(movie, userId))
+    .join("");
 
-    if (data.status !== "ok") {
-      throw new Error(data.error || "Movie search failed.");
-    }
-
-    renderMovies(data.movies);
-
-    resultsInfo.textContent = `Showing page ${data.page} with ${data.movies.length} movies. Total results: ${data.total}.`;
-
-    updatePagination(data.page, data.limit, data.total);
-  } catch (error) {
-    movieGrid.innerHTML = `
-      <div class="wb-card p-4">
-        <p class="mb-0 text-danger">${escapeHtml(error.message)}</p>
-      </div>
-    `;
-  } finally {
-    movieGrid.classList.remove("is-loading");
-  }
+  resultCount.textContent = `${payload.total} movies found`;
 }
 
-function debouncedLoadMovies() {
-  clearTimeout(debounceTimer);
-
-  debounceTimer = setTimeout(() => {
-    loadMovies({ resetPage: true });
-  }, 250);
+function scheduleSearch() {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(fetchMovies, 250);
 }
 
-searchInput.addEventListener("input", debouncedLoadMovies);
-limitInput.addEventListener("input", debouncedLoadMovies);
+if (searchInput) {
+  searchInput.addEventListener("input", scheduleSearch);
+}
 
-previousButton.addEventListener("click", () => {
-  if (currentPage > 1) {
-    currentPage -= 1;
-    loadMovies();
-  }
-});
+if (limitSelect) {
+  limitSelect.addEventListener("change", fetchMovies);
+}
 
-nextButton.addEventListener("click", () => {
-  currentPage += 1;
-  loadMovies();
-});
+if (sortSelect) {
+  sortSelect.addEventListener("change", fetchMovies);
+}

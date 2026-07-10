@@ -39,3 +39,4 @@ dump/
 # Dataset files
 data/raw/
 data/processed/
+data/local/films.csv

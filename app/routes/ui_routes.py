@@ -31,10 +31,16 @@ ui_bp = Blueprint("ui", __name__)
 def movies_page():
     user_id = parse_positive_int(request.args.get("user_id"), default=1)
     page = parse_positive_int(request.args.get("page"), default=1)
-    limit = parse_positive_int(request.args.get("limit"), default=20, maximum=100)
+    limit = parse_positive_int(request.args.get("limit"), default=100, maximum=100)
     search = request.args.get("search", "").strip()
+    sort_by = request.args.get("sort_by", "score").strip() or "score"
 
-    result = get_movie_catalog(page=page, limit=limit, search=search)
+    result = get_movie_catalog(
+        page=page,
+        limit=limit,
+        search=search,
+        sort_by=sort_by,
+    )
 
     return render_template(
         "movies.html",
@@ -44,6 +50,7 @@ def movies_page():
         total=result["total"],
         movies=result["movies"],
         search=search,
+        sort_by=result["sort_by"],
     )
 
 
