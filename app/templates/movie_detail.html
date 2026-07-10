@@ -17,8 +17,16 @@
       </div>
 
       <div class="wb-card p-4">
-        <h1 class="page-title mb-2">{{ movie.title }}</h1>
-        <p class="text-muted mb-4">{{ movie.genres | join(", ") }}</p>
+        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+          <div>
+            <h1 class="page-title mb-2">{{ movie.title }}</h1>
+            <p class="text-muted mb-0">{{ movie.genres | join(", ") }}</p>
+          </div>
+
+          <a class="btn btn-outline-secondary btn-sm" href="/users/{{ user_id }}">
+            User {{ user_id }} dashboard
+          </a>
+        </div>
 
         <div class="row g-3">
           <div class="col-md-4">
@@ -47,6 +55,55 @@
 
     <div class="wb-card mb-4">
       <div class="p-3 border-bottom border-secondary">
+        <strong>Save this movie</strong>
+      </div>
+
+      <div class="p-3">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <form method="post" action="/movies/{{ movie._id }}/watchlist">
+              <input type="hidden" name="user_id" value="{{ user_id }}">
+              <button class="btn btn-primary w-100" type="submit">Add to watchlist</button>
+            </form>
+          </div>
+
+          <div class="col-md-8">
+            <form class="row g-2" method="post" action="/movies/{{ movie._id }}/lists">
+              <input type="hidden" name="user_id" value="{{ user_id }}">
+
+              <div class="col-md-8">
+                <select class="form-select" name="list_id" {% if not user_lists %}disabled{% endif %} required>
+                  {% if user_lists %}
+                    {% for custom_list in user_lists %}
+                      <option value="{{ custom_list._id }}">
+                        {{ custom_list.name }}
+                      </option>
+                    {% endfor %}
+                  {% else %}
+                    <option value="">No custom lists available</option>
+                  {% endif %}
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <button class="btn btn-primary w-100" type="submit" {% if not user_lists %}disabled{% endif %}>
+                  Add to list
+                </button>
+              </div>
+            </form>
+
+            {% if not user_lists %}
+              <small class="text-muted">
+                Create a custom list from the user dashboard first.
+              </small>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wb-card mb-4">
+      <div class="p-3 border-bottom border-secondary">
         <strong>Add a review</strong>
       </div>
 
@@ -55,7 +112,7 @@
           <div class="row g-3">
             <div class="col-md-3">
               <label class="form-label" for="user_id">User ID</label>
-              <input class="form-control" id="user_id" name="user_id" type="number" min="1" required>
+              <input class="form-control" id="user_id" name="user_id" type="number" min="1" value="{{ user_id }}" required>
             </div>
 
             <div class="col-md-3">
