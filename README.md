@@ -15,6 +15,8 @@ WikiBoxd supports:
 * custom movie lists
 * REST APIs
 * a minimal Bootstrap-based UI
+* optional movie metadata and poster enrichment
+* review-based catalog sorting
 * MongoDB indexes and lightweight query benchmarks
 
 ---
@@ -33,14 +35,23 @@ MovieLens provides:
 * tags
 * external movie identifiers
 
-Since MovieLens does not provide full cinematic metadata such as posters, directors, cast or plot summaries, WikiBoxd extends the dataset with synthetic data for:
+WikiBoxd uses MovieLens as the base dataset and extends it with synthetic application data for:
 
 * textual reviews
 * watchlists
 * custom lists
 * movie-list relationships
 
-Posters and richer movie metadata are considered optional future work.
+MovieLens external identifiers are also used to optionally enrich movies with metadata from TMDb, such as:
+
+* posters
+* director
+* cast
+* runtime
+* overview
+* release year
+
+The TMDb enrichment is optional and used only to improve the visual quality of the local demo. MovieLens remains the base dataset of the project.
 
 ---
 
@@ -71,6 +82,8 @@ Main references:
 
 Selective denormalization is used only where useful for simplifying reads or improving performance.
 
+Optional TMDb enrichment adds metadata fields to documents in the `movies` collection, such as `poster_url`, `director`, `cast`, `runtime`, `overview`, `tmdb_id` and `imdb_id`. These fields do not replace the MovieLens data model; they only enrich the movie catalog for the demo.
+
 The full schema is documented in:
 
 ```text
@@ -86,11 +99,20 @@ The project uses MongoDB aggregation pipelines to build composite views.
 Implemented examples include:
 
 * movie detail with related reviews
+* movie catalog with review-based score
 * user watchlist with movie information
 * custom lists with movie counts
 * custom list details with movie information
 
 The movie detail query uses `$lookup`, satisfying the required join-like operation between collections.
+
+The catalog also supports review-based sorting. The default `score` is computed from review statistics:
+
+```text
+score = average_rating * log10(review_count + 1)
+```
+
+This ranking considers both the average rating and the number of reviews, avoiding a ranking based only on isolated high ratings.
 
 Golden query outputs for manual verification are documented in:
 
@@ -108,6 +130,7 @@ docs/query_outputs.md
 * **Environment:** Docker Compose
 * **Architecture:** local single-node MongoDB setup
 * **Benchmarking:** Python scripts over representative MongoDB queries
+* **Optional metadata source:** TMDb API
 
 The project does not use sharding, replica sets, cloud clusters or secondary databases.
 
@@ -137,6 +160,26 @@ Remove containers and database volume:
 
 ```bash
 docker compose down -v
+```
+
+---
+
+## 🔐 Environment Variables
+
+WikiBoxd can optionally load local environment variables from a `.env` file.
+
+Example `.env`:
+
+```env
+TMDB_ACCESS_TOKEN=
+TMDB_API_KEY=
+```
+
+The recommended TMDb authentication method is the long **API Read Access Token**:
+
+```env
+TMDB_ACCESS_TOKEN=your_tmdb_read_access_token
+TMDB_API_KEY=
 ```
 
 ---
@@ -180,6 +223,108 @@ Raw and processed dataset files are ignored by Git.
 
 ---
 
+## 🖼️ Optional Movie Metadata Enrichment
+
+WikiBoxd includes an optional script to enrich MovieLens movies using external identifiers and TMDb metadata.
+
+Import MovieLens external identifiers only:
+
+```bash
+docker compose exec app python scripts/metadata/enrich_movie_metadata.py --links-only
+```
+
+Enrich a limited number of movies with TMDb metadata:
+
+```bash
+docker compose exec app python scripts/metadata/enrich_movie_metadata.py --limit 100 --delay 0.25
+```
+
+Enrich only movies selected for the local boosted demo:
+
+```bash
+docker compose exec app python scripts/metadata/enrich_movie_metadata.py --boosted-only --limit 100 --delay 0.25
+```
+
+Force refresh of already enriched movies:
+
+```bash
+docker compose exec app python scripts/metadata/enrich_movie_metadata.py --boosted-only --limit 100 --delay 0.25 --overwrite
+```
+
+Check metadata and poster coverage:
+
+```bash
+docker compose exec app python scripts/metadata/enrich_movie_metadata.py --links-only --coverage
+```
+
+The enrichment script can store optional fields such as:
+
+* `imdb_id`
+* `tmdb_id`
+* `poster_url`
+* `overview`
+* `runtime`
+* `director`
+* `cast`
+* `release_year`
+* `metadata_source`
+
+This enrichment is optional and intended to improve the local demo UI.
+
+---
+
+## 🌱 Optional Demo Review Boost
+
+WikiBoxd includes an optional local seed script for demo purposes:
+
+```text
+scripts/seed/priority_movies.py
+```
+
+The script reads a local CSV file containing selected movies and adds synthetic high-rating reviews to matching MovieLens movies.
+
+This is used to make selected demo movies appear near the top of the default review-based score ranking.
+
+The local CSV should be placed in:
+
+```text
+data/local/films.csv
+```
+
+The `data/local/` folder is ignored by Git.
+
+Dry-run matching without inserting reviews:
+
+```bash
+docker compose exec app python scripts/seed/priority_movies.py --dry-run
+```
+
+Apply demo boost:
+
+```bash
+docker compose exec app python scripts/seed/priority_movies.py --reviews-per-movie 1000 --rating 5.0
+```
+
+Restore the database by removing synthetic demo boost reviews and demo users:
+
+```bash
+docker compose exec app python scripts/seed/priority_movies.py --restore
+```
+
+The boost script only modifies the `reviews` and `users` collections using documents marked with:
+
+```json
+{
+  "demo_boost": true
+}
+```
+
+It does not add artificial priority fields to the `movies` collection.
+
+For official golden outputs or benchmark verification, the boost can be removed with `--restore`.
+
+---
+
 ## 🔌 REST API
 
 Base endpoints:
@@ -194,8 +339,21 @@ Movie endpoints:
 ```text
 GET /api/movies
 GET /api/movies?search=Toy
+GET /api/movies?sort_by=score
+GET /api/movies?sort_by=rating
+GET /api/movies?sort_by=title
+GET /api/movies?sort_by=year
+GET /api/movies?sort_by=movie_id
 GET /api/movies/<movie_id>
 ```
+
+Supported movie catalog sorting options:
+
+* `score` — default ranking based on average rating and review count
+* `rating` — average rating first
+* `title` — alphabetical order
+* `year` — newest release year first
+* `movie_id` — MovieLens ID order
 
 Review endpoints:
 
@@ -227,6 +385,14 @@ POST   /api/lists/<list_id>/movies
 DELETE /api/lists/<list_id>/movies/<movie_id>
 ```
 
+Example movie sorting:
+
+```powershell
+curl.exe "http://localhost:5000/api/movies?limit=5&sort_by=score"
+curl.exe "http://localhost:5000/api/movies?limit=5&sort_by=rating"
+curl.exe "http://localhost:5000/api/movies?limit=5&sort_by=title"
+```
+
 Example review creation:
 
 ```powershell
@@ -253,7 +419,7 @@ curl.exe -X POST "http://localhost:5000/api/lists" `
 
 ---
 
-## 🖼️ Web UI
+## 🖥️ Web UI
 
 WikiBoxd includes a minimal Bootstrap UI.
 
@@ -269,11 +435,15 @@ The movie catalog supports:
 
 * browsing movies
 * live title search
+* sorting by score, rating, title, year or MovieLens ID
 * navigation to movie detail pages
+* poster-based cards when metadata is available
 
 The movie detail page supports:
 
 * viewing movie information
+* viewing TMDb metadata when available
+* viewing posters when available
 * viewing reviews
 * creating a review
 * adding the movie to the current user's watchlist
@@ -358,10 +528,13 @@ Verified areas:
 * MovieLens import
 * synthetic data generation
 * movie catalog and search
+* movie catalog sorting
 * movie detail aggregation with `$lookup`
 * review CRUD
 * watchlist operations
 * custom list operations
+* optional TMDb metadata enrichment
+* optional local demo review boost
 * index creation, listing and removal
 * benchmark execution with and without indexes
 * movie catalog UI
@@ -375,11 +548,12 @@ Verified areas:
 Possible future extensions:
 
 * full login/token authentication flow
-* real movie posters
-* external metadata from TMDb or IMDb
-* director, cast, runtime and overview fields
+* stronger authentication and authorization
 * extended automated tests
 * advanced performance experiments
+* richer user profiles
+* improved recommendation features
+* production-oriented error handling and logging
 
 ---
 
@@ -388,3 +562,5 @@ Possible future extensions:
 WikiBoxd was developed as a university project for the *Basi di Dati II* course.
 
 The project uses the public MovieLens dataset by GroupLens and extends it with synthetic data for educational purposes.
+
+Optional poster and metadata enrichment uses TMDb identifiers for local demo purposes.

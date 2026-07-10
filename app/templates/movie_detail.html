@@ -3,29 +3,30 @@
 {% block content %}
   {% if movie is none %}
     <div class="alert alert-danger">Movie not found.</div>
-    <a class="btn btn-outline-secondary" href="/movies">Back to catalog</a>
+    <a class="btn btn-outline-secondary" href="/movies?user_id={{ user_id }}">Back to catalog</a>
   {% else %}
-    <a class="btn btn-outline-secondary mb-3" href="/movies">Back to catalog</a>
+    <a class="btn btn-outline-secondary mb-3" href="/movies?user_id={{ user_id }}">Back to catalog</a>
 
     <div class="detail-hero mb-4">
-      <div class="movie-poster detail-poster">
-        <div class="movie-poster-content">
-          <div class="movie-poster-id">#{{ movie._id }}</div>
-          <div class="movie-poster-title">{{ movie.title }}</div>
-          <div class="movie-genres mt-2">{{ movie.genres | join(", ") }}</div>
-        </div>
+      <div class="movie-poster detail-poster {% if movie.poster_url %}has-real-poster{% endif %}">
+        {% if movie.poster_url %}
+          <img class="movie-poster-image" src="{{ movie.poster_url }}" alt="{{ movie.title }} poster">
+        {% else %}
+          <div class="movie-poster-content">
+            <div class="movie-poster-id">#{{ movie._id }}</div>
+            <div class="movie-poster-title">{{ movie.title }}</div>
+            <div class="movie-genres mt-2">{{ movie.genres | join(", ") }}</div>
+            {% if movie.release_year %}
+              <div class="movie-poster-year mt-2">{{ movie.release_year }}</div>
+            {% endif %}
+          </div>
+        {% endif %}
       </div>
 
       <div class="wb-card p-4">
-        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
-          <div>
-            <h1 class="page-title mb-2">{{ movie.title }}</h1>
-            <p class="text-muted mb-0">{{ movie.genres | join(", ") }}</p>
-          </div>
-
-          <a class="btn btn-outline-secondary btn-sm" href="/users/{{ user_id }}">
-            User {{ user_id }} dashboard
-          </a>
+        <div class="mb-3">
+          <h1 class="page-title mb-2">{{ movie.title }}</h1>
+          <p class="text-muted mb-0">{{ movie.genres | join(", ") }}</p>
         </div>
 
         <div class="row g-3">
@@ -49,6 +50,65 @@
             <div class="text-muted">Reviews</div>
             <strong>{{ movie.review_count }}</strong>
           </div>
+        </div>
+
+        <div class="metadata-box">
+          <div class="metadata-grid">
+            {% if movie.release_year %}
+              <div>
+                <div class="metadata-label">Year</div>
+                <div class="metadata-value">{{ movie.release_year }}</div>
+              </div>
+            {% endif %}
+
+            {% if movie.runtime %}
+              <div>
+                <div class="metadata-label">Runtime</div>
+                <div class="metadata-value">{{ movie.runtime }} min</div>
+              </div>
+            {% endif %}
+
+            {% if movie.director %}
+              <div>
+                <div class="metadata-label">Director</div>
+                <div class="metadata-value">{{ movie.director }}</div>
+              </div>
+            {% endif %}
+
+            {% if movie.imdb_id %}
+              <div>
+                <div class="metadata-label">IMDb ID</div>
+                <div class="metadata-value">{{ movie.imdb_id }}</div>
+              </div>
+            {% endif %}
+
+            {% if movie.tmdb_id %}
+              <div>
+                <div class="metadata-label">TMDb ID</div>
+                <div class="metadata-value">{{ movie.tmdb_id }}</div>
+              </div>
+            {% endif %}
+          </div>
+
+          {% if movie.cast %}
+            <div class="mt-3">
+              <div class="metadata-label">Cast</div>
+              <div class="metadata-value">{{ movie.cast | join(", ") }}</div>
+            </div>
+          {% endif %}
+
+          {% if movie.overview %}
+            <div class="mt-3">
+              <div class="metadata-label">Overview</div>
+              <p class="movie-overview mb-0">{{ movie.overview }}</p>
+            </div>
+          {% endif %}
+
+          {% if movie.metadata_source %}
+            <div class="metadata-source mt-3">
+              Metadata source: {{ movie.metadata_source }}
+            </div>
+          {% endif %}
         </div>
       </div>
     </div>

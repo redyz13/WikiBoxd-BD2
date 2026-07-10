@@ -1,79 +1,114 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="mb-4">
-    <h1 class="page-title mb-1">Movie Catalog</h1>
-    <p class="text-muted mb-0">Browse movies imported from MovieLens.</p>
+  <div class="d-flex justify-content-between align-items-end gap-3 flex-wrap mb-4">
+    <div>
+      <h1 class="page-title mb-1">Movie Catalog</h1>
+      <p class="text-muted mb-0">Browse MovieLens titles and WikiBoxd activity.</p>
+    </div>
+
+    <a class="btn btn-outline-secondary" href="/users/{{ user_id }}">User {{ user_id }} dashboard</a>
   </div>
 
-  <form class="row g-2 mb-4" method="get" action="/movies" onsubmit="return false;">
-    <div class="col-md-8">
-      <input
-        class="form-control"
-        id="movie-search"
-        type="text"
-        name="search"
-        placeholder="Search by title"
-        value="{{ search }}"
-        autocomplete="off"
-      >
+  <div class="wb-card p-3 mb-4">
+    <form class="row g-2" method="get" action="/movies" id="movie-search-form">
+      <input type="hidden" name="user_id" value="{{ user_id }}">
+
+      <div class="col-md-5">
+        <input
+          class="form-control"
+          id="movie-search-input"
+          type="text"
+          name="search"
+          value="{{ search }}"
+          placeholder="Search movies by title"
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="col-md-3">
+        <select class="form-select" id="movie-sort-select" name="sort_by">
+          <option value="score" {% if sort_by == "score" %}selected{% endif %}>Sort by score</option>
+          <option value="rating" {% if sort_by == "rating" %}selected{% endif %}>Sort by rating</option>
+          <option value="title" {% if sort_by == "title" %}selected{% endif %}>Sort by title</option>
+          <option value="year" {% if sort_by == "year" %}selected{% endif %}>Sort by year</option>
+          <option value="movie_id" {% if sort_by == "movie_id" %}selected{% endif %}>Sort by ID</option>
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <select class="form-select" id="movie-limit-select" name="limit">
+          <option value="20" {% if limit == 20 %}selected{% endif %}>20</option>
+          <option value="50" {% if limit == 50 %}selected{% endif %}>50</option>
+          <option value="100" {% if limit == 100 %}selected{% endif %}>100</option>
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <button class="btn btn-primary w-100" type="submit">Search</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0" id="movie-result-count">
+      {{ total }} movies found
+    </p>
+
+    <div class="d-flex gap-2">
+      {% if page > 1 %}
+        <a class="btn btn-outline-secondary btn-sm" href="/movies?user_id={{ user_id }}&page={{ page - 1 }}&limit={{ limit }}&sort_by={{ sort_by }}&search={{ search|urlencode }}">Previous</a>
+      {% endif %}
+
+      {% if page * limit < total %}
+        <a class="btn btn-outline-secondary btn-sm" href="/movies?user_id={{ user_id }}&page={{ page + 1 }}&limit={{ limit }}&sort_by={{ sort_by }}&search={{ search|urlencode }}">Next</a>
+      {% endif %}
     </div>
+  </div>
 
-    <div class="col-md-2">
-      <input
-        class="form-control"
-        id="movie-limit"
-        type="number"
-        name="limit"
-        min="1"
-        max="100"
-        value="{{ limit }}"
-      >
-    </div>
-
-    <div class="col-md-2">
-      <button class="btn btn-primary w-100" type="button" onclick="loadMovies({ resetPage: true })">
-        Search
-      </button>
-    </div>
-  </form>
-
-  <p class="text-muted" id="results-info">
-    Showing page {{ page }} with {{ movies|length }} movies. Total results: {{ total }}.
-  </p>
-
-  <div class="movie-grid" id="movie-grid">
+  <div
+    class="movie-grid"
+    id="movie-grid"
+    data-user-id="{{ user_id }}"
+    data-sort-by="{{ sort_by }}"
+  >
     {% for movie in movies %}
-      <a class="movie-tile" href="/movies/{{ movie._id }}">
-        <div class="movie-poster">
-          <div class="movie-poster-content">
-            <div class="movie-poster-id">#{{ movie._id }}</div>
-            <div class="movie-poster-title">{{ movie.title }}</div>
-            <div class="movie-genres mt-2">{{ movie.genres | join(", ") }}</div>
+      <a class="movie-card" href="/movies/{{ movie._id }}?user_id={{ user_id }}">
+        <div class="movie-poster {% if movie.poster_url %}has-real-poster{% endif %}">
+          {% if movie.poster_url %}
+            <img class="movie-poster-image" src="{{ movie.poster_url }}" alt="{{ movie.title }} poster">
+          {% else %}
+            <div class="movie-poster-content">
+              <div class="movie-poster-id">#{{ movie._id }}</div>
+              <div class="movie-poster-title">{{ movie.title }}</div>
+              {% if movie.release_year %}
+                <div class="movie-poster-year">{{ movie.release_year }}</div>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="movie-card-body">
+          <h2>{{ movie.title }}</h2>
+
+          <div class="movie-genres">
+            {{ movie.genres | join(", ") }}
           </div>
+
+          {% if movie.review_count %}
+            <div class="movie-meta-small">
+              ★ {{ "%.2f"|format(movie.average_rating) }} · {{ movie.review_count }} reviews
+            </div>
+          {% endif %}
+
+          {% if movie.director %}
+            <div class="movie-meta-small">Directed by {{ movie.director }}</div>
+          {% elif movie.release_year %}
+            <div class="movie-meta-small">{{ movie.release_year }}</div>
+          {% endif %}
         </div>
       </a>
     {% endfor %}
-  </div>
-
-  <div class="d-flex justify-content-between mt-4">
-    <button
-      class="btn btn-outline-secondary"
-      id="previous-page"
-      type="button"
-      {% if page <= 1 %}disabled{% endif %}
-    >
-      Previous
-    </button>
-
-    <button
-      class="btn btn-outline-secondary"
-      id="next-page"
-      type="button"
-      {% if page * limit >= total %}disabled{% endif %}
-    >
-      Next
-    </button>
   </div>
 {% endblock %}
 
