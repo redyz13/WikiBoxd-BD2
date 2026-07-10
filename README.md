@@ -295,7 +295,7 @@ The UI currently uses a demo user selected through the URL:
 /users/2
 ```
 
-Authentication is intentionally outside the current implementation scope.
+A full login/token authentication flow is not implemented in the current version and is documented as future work.
 
 ---
 
@@ -332,6 +332,21 @@ The benchmark is intended as a lightweight local micro-benchmark for academic ve
 
 ---
 
+## 📚 Additional Documentation
+
+Additional project documentation is available in:
+
+* `docs/schema.md`
+* `docs/query_outputs.md`
+* `docs/requirements_checklist.md`
+* `docs/theoretical_notes.md`
+* `docs/demo_checklist.md`
+* `docs/ai_usage.md`
+
+These files cover the database schema, golden query outputs, requirement coverage, BASE/CAP notes, demo flow and AI usage note.
+
+---
+
 ## 🧪 Verification
 
 The project has been manually verified through Docker Compose using API calls and browser interactions.
@@ -359,10 +374,10 @@ Verified areas:
 
 Possible future extensions:
 
+* full login/token authentication flow
 * real movie posters
 * external metadata from TMDb or IMDb
 * director, cast, runtime and overview fields
-* stronger authentication and authorization
 * extended automated tests
 * advanced performance experiments
 
