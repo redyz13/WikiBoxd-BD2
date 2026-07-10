@@ -126,7 +126,7 @@ Expected stable values after synthetic seed:
 status: ok
 user_id: 1
 total: 2
-list ids:
+expected list ids include:
 - list_1_favorites
 - list_1_rewatch
 ```
